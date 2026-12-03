@@ -1,6 +1,6 @@
 ---
 import PackageCard from '../PackageCard.astro';
-import { event, formatKr, playPackages, singlePrices, visibilityPackages } from '../../data/event';
+import { event, playPackages, soloOffers, visibilityPackages } from '../../data/event';
 ---
 
 <section id="priser" class="t-creme sec" aria-labelledby="priser-title">
@@ -9,8 +9,8 @@ import { event, formatKr, playPackages, singlePrices, visibilityPackages } from 
       <p class="eyebrow">Priser</p>
       <h2 id="priser-title" class="disp h2">Vælg jeres pakke</h2>
       <p class="lede intro">
-        Alle fem pakker inkluderer gallamiddag for fire. Vælg et hold, en par 3-pakke eller et sponsorat med jeres logo
-        på banen og ved middagen.
+        Spil med som hold, med eller uden gallamiddag. Kom alene til par 3 eller gallamiddagen. Eller bliv set som
+        sponsor på banen, ved middagen og på hjemmesiden.
       </p>
       <p class="small swipe-hint">Stryg til siden for at se alle pakker.</p>
     </div>
@@ -25,18 +25,16 @@ import { event, formatKr, playPackages, singlePrices, visibilityPackages } from 
         ))
       }
     </div>
-    <div class="note singles">
-      <span class="singles-label">Løse pladser</span>
-      <ul>
-        {
-          singlePrices.map((s) => (
-            <li>
-              {s.label} {formatKr(s.price)}
-              {s.unit && ` ${s.unit}`}
-            </li>
-          ))
-        }
-      </ul>
+
+    <h3 class="disp h3 row-title row-title-2">Er du alene?</h3>
+    <div class="cards cards-solo" role="list" aria-label="Pladser til én person">
+      {
+        soloOffers.map((offer) => (
+          <div role="listitem" class="cell">
+            <PackageCard pkg={offer} />
+          </div>
+        ))
+      }
     </div>
 
     <h3 class="disp h3 row-title row-title-2">Bliv set</h3>
@@ -88,30 +86,22 @@ import { event, formatKr, playPackages, singlePrices, visibilityPackages } from 
     flex: 1;
   }
 
-  .singles {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 6px 20px;
-    margin-top: 24px;
-    font-size: 15px;
+  .cards-visibility {
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   }
 
-  .singles-label {
-    font-weight: 600;
+  /* Four cards in a row: tighter padding so the buttons fit on one line. */
+  .cards-visibility .cell > :global(.pkg) {
+    padding: 24px 20px;
   }
 
-  .singles ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
+  .cards-visibility .cell > :global(.pkg .btn) {
+    padding-inline: 14px;
   }
 
-  .singles li + li::before {
-    content: '·';
-    padding: 0 0.5em;
+  .cards-solo {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   }
 
   .footnote {
@@ -159,20 +149,6 @@ import { event, formatKr, playPackages, singlePrices, visibilityPackages } from 
     .cell {
       flex: 0 0 300px;
       scroll-snap-align: start;
-    }
-
-    .singles {
-      flex-direction: column;
-      gap: 4px;
-      margin-top: 8px;
-    }
-
-    .singles ul {
-      flex-direction: column;
-    }
-
-    .singles li + li::before {
-      content: none;
     }
 
     .footnote {

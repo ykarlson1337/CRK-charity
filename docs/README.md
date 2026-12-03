@@ -31,6 +31,14 @@ Copy in `[square brackets]` is waiting for a decision from the club (see the ope
 - `flags.formaalAnnonceret`: swaps the good-cause copy from "announced on [dato]" to the beneficiary.
 - `flags.indexable`: lets search engines index the site.
 
+## Sponsor prospectus (PDF)
+
+`/prospekt` renders the prospectus as 16:9 slides from `src/data/event.ts`, so prices, packages and the program always match the site. The page is `noindex` and left out of the sitemap.
+
+- After changing `event.ts`: `npm run build && npm run prospekt`, then commit `public/charity-golf-2027-sponsorprospekt.pdf`.
+- The script prints the page with headless Chrome. Set `CHROME_PATH` if Chrome is not found.
+- Photos used only in the prospectus live in `src/assets/prospekt/`.
+
 ## Booking form
 
 The form posts to `src/pages/api/booking.ts` (a Vercel function), which e-mails the request via [Resend](https://resend.com) and redirects to `/tak`. It needs three environment variables in the Vercel project (see `.env.example`):

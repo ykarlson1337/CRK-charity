@@ -14,7 +14,7 @@ export default defineConfig({
     // React only for the two motion islands (number ticker, history timeline).
     react(),
     sitemap({
-      filter: (page) => !/\/(tak|404)\/?$/.test(page),
+      filter: (page) => !/\/(tak|404|prospekt)\/?$/.test(page),
     }),
   ],
   trailingSlash: 'ignore',
