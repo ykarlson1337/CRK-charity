@@ -21,17 +21,23 @@ const minPrice = Math.min(...prices);
 const maxPrice = Math.max(...prices);
 // formatKr ends with "kr.", so it also closes the sentence.
 const range = `fra ${minPrice.toLocaleString('da-DK')} til ${formatKr(maxPrice)}`;
+const words = ['Nul', 'Én', 'To', 'Tre', 'Fire', 'Fem', 'Seks', 'Syv', 'Otte', 'Ni', 'Ti'];
+const count = words[allPackages.length] ?? String(allPackages.length);
+const withoutGala = allPackages.filter((p) => !p.withGala);
+const galaNote = withoutGala.length
+  ? `Alle pakker undtagen ${withoutGala.map((p) => p.name).join(' og ')} inkluderer golf og gallamiddag for fire personer.`
+  : 'Alle inkluderer golf og gallamiddag for fire personer.';
 ---
 
 <Base
   title="Bliv sponsor"
-  description={`Fem sponsorpakker til ${event.name} ${event.year} ${range} Alle inkluderer golf og gallamiddag for fire.`}
+  description={`${count} sponsorpakker til ${event.name} ${event.year} ${range} ${galaNote}`}
   current="sponsor"
 >
   <PageHero
     eyebrow={`Sponsorpakker ${event.year}`}
     title={`Bliv sponsor af ${event.shortName} ${event.year}`}
-    lede={`Fem pakker ${range} Alle inkluderer golf og gallamiddag for fire personer.`}
+    lede={`${count} pakker ${range} ${galaNote}`}
     image={golfball}
     imageAlt="Golfbold med Smørum Golfklubs logo foran en putter"
   >
@@ -119,7 +125,7 @@ const range = `fra ${minPrice.toLocaleString('da-DK')} til ${formatKr(maxPrice)}
       </ul>
 
       <p class="small footnote">
-        Alle pakker inkluderer gallamiddag for fire. {event.vatNote.replace('Alle priser', 'Priserne')}{' '}
+        {galaNote} {event.vatNote.replace('Alle priser', 'Priserne')}{' '}
         <span class="desktop-only-inline">Et tomt felt betyder, at pakken ikke har det.</span>
       </p>
     </div>

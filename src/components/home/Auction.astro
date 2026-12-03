@@ -2,7 +2,7 @@
 import { Picture, Image } from 'astro:assets';
 import restaurant from '../../assets/photos/kongemosen-restaurant.jpg';
 import kongemosen from '../../assets/logos/kongemosen.png';
-import { event } from '../../data/event';
+import { auctionLots, event, formatKr } from '../../data/event';
 ---
 
 <section id="auktion" class="t-skov sec" aria-labelledby="auktion-title">
@@ -11,10 +11,24 @@ import { event } from '../../data/event';
       <p class="eyebrow">Om aftenen</p>
       <h2 id="auktion-title" class="disp h2">Auktionen</h2>
       <p class="lede intro">
-        Under gallamiddagen bortauktionerer vi [eksempler på lots]. Alt, hvad auktionen indbringer, går til det gode
-        formål.
+        Under gallamiddagen holder vi to auktioner. Alt, hvad de indbringer, går til det gode formål.
       </p>
-      <p class="small lots">Listen over lots kommer i [måned] {event.year}.</p>
+      <ul class="lots" aria-label="Lots på auktionen">
+        {
+          auctionLots.map((lot) => (
+            <li>
+              <span class="lot-name">
+                <span class="lot-title">{lot.name}</span>
+                {lot.detail && <span class="small lot-detail">{lot.detail}</span>}
+              </span>
+              <span class="lot-value">
+                <span class="small">Værdi min.</span> <span class="num">{formatKr(lot.valueKr)}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="small lots-more">Flere lots kommer til.</p>
     </div>
     <figure class="media">
       <Picture
@@ -77,6 +91,45 @@ import { event } from '../../data/event';
   }
 
   .lots {
+    list-style: none;
+    margin: 24px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .lots li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .lot-title {
+    font-weight: 600;
+    color: var(--cream);
+  }
+
+  .lot-detail {
+    display: block;
+    font-size: 15px;
+  }
+
+  .lot-value {
+    white-space: nowrap;
+  }
+
+  .lot-value .small {
+    font-size: 14px;
+  }
+
+  .lot-value .num {
+    font-size: 24px;
+  }
+
+  .lots-more {
     margin-top: 12px;
     font-size: 15px;
   }

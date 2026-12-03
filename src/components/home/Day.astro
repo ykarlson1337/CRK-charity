@@ -3,25 +3,25 @@ import { Image } from 'astro:assets';
 import golf from '../../assets/icons/golf.png';
 import galla from '../../assets/icons/galla.png';
 import auktion from '../../assets/icons/auktion.png';
-import { event } from '../../data/event';
+import { dinnerSeat, event, formatKr, times } from '../../data/event';
 
 const cards = [
   {
     icon: golf,
     title: 'Golf',
-    text: 'Holdturnering på 18 huller for hold på fire. Nybegyndere spiller par 3 og får undervisning af professionelle trænere først.',
+    text: `Holdturnering på 18 huller for hold på fire med gunstart kl. ${times.gunstart}. Nybegyndere spiller par 3 og får træning af professionelle trænere først.`,
     link: { label: 'Se format og regler', href: '/praktisk' },
   },
   {
     icon: galla,
     title: 'Galla',
-    text: `Velkomstdrink og tre retter på ${event.dinnerVenue} kl. 18:00, med musik og underholdning. 750 kr. pr. person ekskl. drikkevarer.`,
+    text: `Velkomstdrink på ${event.dinnerVenue} kl. ${times.galaWelcome}, tre retter, toastmaster, underholdning og fest. ${formatKr(dinnerSeat.price)} pr. person ekskl. drikkevarer.`,
     link: { label: 'Se programmet', href: '#program' },
   },
   {
     icon: auktion,
     title: 'Auktion',
-    text: 'Auktion under middagen. Det, buddene indbringer, går til det gode formål.',
+    text: 'To auktioner under middagen. Det, buddene indbringer, går til det gode formål.',
     link: { label: 'Donér en auktionsgenstand', href: '#auktion' },
   },
 ];
@@ -33,7 +33,8 @@ const cards = [
       <p class="eyebrow">{event.dateLabel}</p>
       <h2 id="dagen-title" class="disp h2">Golf, galla og auktion på én dag</h2>
       <p class="lede intro">
-        Dagen starter med morgenmad på {event.venue} kl. 08:00 og slutter med auktion på {event.dinnerVenue}.
+        Dagen starter med registrering og morgenmad på {event.venue} kl. {times.registration} og slutter med fest på
+        {event.dinnerVenue}.
         Gallamiddagen kan tilkøbes til alle golfpladser.
       </p>
     </div>

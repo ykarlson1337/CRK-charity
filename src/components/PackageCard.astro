@@ -1,8 +1,8 @@
 ---
-import { formatKr, type Package } from '../data/event';
+import { formatKr, type Offer } from '../data/event';
 
 interface Props {
-  pkg: Package;
+  pkg: Offer;
   href?: string;
 }
 
@@ -12,7 +12,10 @@ const { pkg, href = '#kontakt' } = Astro.props;
 <article class:list={['card', 'pkg', { featured: pkg.featured }]}>
   <div><span class:list={['badge', { 'badge-gold': pkg.featured }]}>{pkg.badge}</span></div>
   <h4 class="disp pkg-name">{pkg.name}</h4>
-  <p class="num pkg-price">{formatKr(pkg.price)}</p>
+  <p class="pkg-price">
+    <span class="num">{formatKr(pkg.price)}</span>
+    {pkg.priceNote && <span class="small price-note">{pkg.priceNote}</span>}
+  </p>
   <ul class="check">
     {pkg.points.map((point) => <li>{point}</li>)}
   </ul>
@@ -38,8 +41,18 @@ const { pkg, href = '#kontakt' } = Astro.props;
     margin: 0 0 18px;
     padding-bottom: 16px;
     border-bottom: 1px solid var(--border);
+  }
+
+  .pkg-price .num {
+    display: block;
     font-size: 42px;
     line-height: 1.1;
+  }
+
+  .price-note {
+    display: block;
+    margin-top: 2px;
+    font-size: 14px;
   }
 
   .check {
@@ -72,7 +85,7 @@ const { pkg, href = '#kontakt' } = Astro.props;
       font-size: 26px;
     }
 
-    .pkg-price {
+    .pkg-price .num {
       font-size: 38px;
     }
 

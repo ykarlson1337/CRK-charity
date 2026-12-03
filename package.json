@@ -12,7 +12,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "postbuild": "node scripts/check-placeholders.mjs"
+    "postbuild": "node scripts/check-placeholders.mjs",
+    "prospekt": "node scripts/prospekt-pdf.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.2",

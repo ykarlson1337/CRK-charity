@@ -1,0 +1,1157 @@
+---
+// Sponsor prospectus as 16:9 slides (960 x 540), built from the same data as
+// the site so the PDF always matches it. `npm run prospekt` prints this page
+// to public/charity-golf-2027-sponsorprospekt.pdf (see scripts/prospekt-pdf.mjs).
+import '../styles/tokens.css';
+import '../styles/base.css';
+import { Image, getImage } from 'astro:assets';
+import fairway from '../assets/photos/golfbane-smorum.jpg';
+import golfball from '../assets/photos/golfbold-smorum.jpg';
+import restaurant from '../assets/photos/kongemosen-restaurant.jpg';
+import table from '../assets/photos/kongemosen-borddaekning.jpg';
+import staff from '../assets/prospekt/kongemosen-personale.jpg';
+import donation from '../assets/prospekt/donation.jpg';
+import kongemosen from '../assets/logos/kongemosen.png';
+import logo from '../assets/logos/crk-charity-golf.png';
+import golfIcon from '../assets/icons/golf.png';
+import gallaIcon from '../assets/icons/galla.png';
+import auktionIcon from '../assets/icons/auktion.png';
+import holeFlag from '../assets/icons/hulflag.png';
+import {
+  allPackages,
+  auctionLots,
+  contacts,
+  dinnerSeat,
+  event,
+  flags,
+  formatKr,
+  packages,
+  par3Seat,
+  program,
+  teamNoDinner,
+  times,
+  totals,
+} from '../data/event';
+
+const cover = await getImage({ src: fairway, width: 1920, format: 'jpg', quality: 82 });
+
+const words = ['nul', 'én', 'to', 'tre', 'fire', 'fem', 'seks', 'syv', 'otte', 'ni', 'ti'];
+const count = words[allPackages.length] ?? String(allPackages.length);
+const Count = count.charAt(0).toUpperCase() + count.slice(1);
+const topPackages = [packages.title, packages.partner, packages.hole, packages.team];
+const barPackages = [packages.par3, packages.charity];
+const badges: Record<string, string> = {
+  title: 'Mest synlighed',
+  partner: 'Stærk synlighed',
+  hole: 'På banen',
+  team: 'Golf og galla',
+  par3: 'Nybegyndere',
+  charity: 'Nyhed',
+};
+const footer = `${event.name} · ${event.dateShort}`;
+const beneficiaryText = flags.formaalAnnonceret ? `går til ${event.beneficiary}` : 'går til et godt formål, som annonceres senere';
+---
+
+<!doctype html>
+<html lang="da">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1000" />
+    <meta name="robots" content="noindex" />
+    <title>{event.shortName} {event.year} · Sponsorprospekt</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+  </head>
+  <body>
+    <main class="deck">
+      <!-- 1. Cover -->
+      <section class="slide cover t-skov">
+        <img class="cover-img" src={cover.src} alt="" />
+        <div class="cover-shade"></div>
+        <div class="cover-copy">
+          <p class="eb">{event.club} præsenterer</p>
+          <h1 class="cover-title">{event.shortName} {event.year}</h1>
+          <p class="tag">Golf · Galla · Auktion</p>
+          <p class="cover-facts">
+            {event.dateLabel} · {event.venue}<br />
+            Gallamiddag på {event.dinnerVenue}
+          </p>
+        </div>
+        <div class="cover-badge">
+          <p class="eb">Sponsorprospekt</p>
+          <Image src={logo} alt={event.club} width={600} class="cover-logo" />
+        </div>
+      </section>
+
+      <!-- 2. Intro -->
+      <section class="slide t-creme pad">
+        <h2 class="title">Én dag, tre oplevelser, ét godt formål</h2>
+        <p class="txt intro-txt">
+          {event.dateLabel} samler {event.club} erhvervsliv, golfspillere og gode kræfter til en eksklusiv dag, fra første
+          tee på {event.venue} til sidste bud ved gallamiddagen.
+        </p>
+        <div class="intro-cards">
+          <div class="icard">
+            <Image src={golfIcon} alt="" width={120} class="icon" />
+            <h3 class="icard-title">Golf</h3>
+            <p class="txt-s">Holdturnering på 18-hullersbanen og par 3-turnering med træning for begyndere.</p>
+          </div>
+          <div class="icard">
+            <Image src={gallaIcon} alt="" width={120} class="icon" />
+            <h3 class="icard-title">Galla</h3>
+            <p class="txt-s">
+              Gallamiddag på {event.dinnerVenue} fra kl. {times.galaWelcome}: tre retter, toastmaster, underholdning og fest.
+            </p>
+          </div>
+          <div class="icard">
+            <Image src={auktionIcon} alt="" width={120} class="icon" />
+            <h3 class="icard-title">Auktion</h3>
+            <p class="txt-s">To auktioner under middagen, hvor hvert bud samler flere midler ind til det gode formål.</p>
+          </div>
+        </div>
+        <div class="intro-stats">
+          <p><span class="stat-num">{formatKr(totals.donatedKr)}</span><span class="txt-s">doneret til velgørenhed siden 2024</span></p>
+          <p><span class="stat-num">Udsolgt</span><span class="txt-s">i 2024, 2025 og 2026</span></p>
+          <p><span class="stat-num">{totals.players}</span><span class="txt-s">spillere på {totals.teams} hold siden 2024</span></p>
+        </div>
+        <p class="foot"><span>{footer}</span><span class="pg"></span></p>
+      </section>
+
+      <!-- 3. Program -->
+      <section class="slide t-skov pad">
+        <p class="eb">{event.dateLabel}</p>
+        <h2 class="title">Program for dagen</h2>
+        <div class="tracks">
+          {
+            program.map((track) => (
+              <div class="track">
+                <h3 class="track-title">{track.title}</h3>
+                <p class="track-place">{track.place}</p>
+                <ol class="track-items">
+                  {track.items.map((item) => (
+                    <li>
+                      <span class="track-time">{item.time}</span>
+                      <span>
+                        <span class="track-what">{item.title}</span>
+                        {item.note && <span class="track-note">{item.note}</span>}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))
+          }
+        </div>
+        <p class="foot"><span>{footer}</span><span class="pg"></span></p>
+      </section>
+
+      <!-- 4. Holdturnering -->
+      <section class="slide split">
+        <div class="side t-skov">
+          <Image src={golfball} alt="" width={900} class="side-photo" />
+          <div class="side-body">
+            <p class="eb">Holdturnering · 18 huller</p>
+            <p class="price-xl">{formatKr(teamNoDinner.price)}</p>
+            <p class="txt">pr. hold à 4 personer</p>
+            <p class="txt-s side-meta">Smørum Golfklubs 18-hullersbane</p>
+          </div>
+        </div>
+        <div class="main t-creme">
+          <h2 class="title">Holdturnering for virksomheder</h2>
+          <ul class="ck">
+            <li>Registrering og morgenmad kl. {times.registration}</li>
+            <li>Gunstart kl. {times.gunstart}</li>
+            <li>Frokost og præmier kl. {times.lunch}</li>
+            <li>Oplagt til kunder, partnere og kolleger</li>
+          </ul>
+          <p class="pill">
+            Tilkøb: gallamiddag om aftenen, {formatKr(dinnerSeat.price)} pr. person. Med galla for 4: {
+              formatKr(packages.team.price)
+            }
+          </p>
+          <p class="foot"><span>{footer}</span><span class="pg"></span></p>
+        </div>
+      </section>
+
+      <!-- 5. Par 3 -->
+      <section class="slide split split-rev">
+        <div class="main t-creme">
+          <h2 class="title">Par 3-turnering for nybegyndere, alle kan være med</h2>
+          <ul class="ck">
+            <li>Morgenmad kl. {times.par3Breakfast}</li>
+            <li>Træning med professionelle trænere kl. {times.par3Training}</li>
+            <li>Gunstart kl. {times.par3Gunstart} og puttekonkurrence kl. {times.par3Putting}</li>
+            <li>Frokost og præmier kl. {times.lunch}</li>
+            <li>Plads til 36 deltagere</li>
+          </ul>
+          <p class="pill">Tilkøb: gallamiddag om aftenen, {formatKr(dinnerSeat.price)} pr. person</p>
+          <p class="foot"><span>{footer}</span><span class="pg"></span></p>
+        </div>
+        <div class="side t-skov">
+          <Image src={fairway} alt="" width={900} class="side-photo" />
+          <div class="side-body">
+            <p class="eb">Par 3 · Nybegyndere</p>
+            <p class="price-xl">{formatKr(par3Seat.price)}</p>
+            <p class="txt">pr. person</p>
+            <p class="txt-s side-meta">Inkl. træning og par 3-turnering · max 36 deltagere</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Galla -->
+      <section class="slide t-skov pad gala">
+        <div class="gala-copy">
+          <p class="eb">Gallamiddag · kl. {times.galaWelcome}</p>
+          <h2 class="title">Galla og auktion på {event.dinnerVenue}</h2>
+          <ul class="ck star">
+            <li>Velkomstdrink og tre retter</li>
+            <li>Toastmaster, underholdning og fest fra kl. {times.party}</li>
+            <li>To auktioner til fordel for det gode formål</li>
+          </ul>
+          <p class="pill pill-gold">{formatKr(dinnerSeat.price)} pr. person · ekskl. drikkevarer</p>
+        </div>
+        <div class="gala-gallery">
+          <Image src={restaurant} alt="" width={900} class="g-main" />
+          <Image src={table} alt="" width={420} class="g-small" />
+          <Image src={staff} alt="" width={420} class="g-small" />
+          <div class="g-logo"><Image src={kongemosen} alt={event.dinnerVenue} width={360} /></div>
+        </div>
+        <p class="foot"><span>{footer}</span><span class="pg"></span></p>
+      </section>
+
+      <!-- 7. Auktion -->
+      <section class="slide t-creme pad auction">
+        <div>
+          <p class="eb">Om aftenen</p>
+          <h2 class="title">Auktionen</h2>
+          <p class="txt">Under gallamiddagen holder vi to auktioner. Alt, hvad de indbringer, går til det gode formål.</p>
+          <ul class="lots">
+            {
+              auctionLots.map((lot) => (
+                <li>
+                  <span>
+                    <span class="lot-name">{lot.name}</span>
+                    {lot.detail && <span class="lot-detail">{lot.detail}</span>}
+                  </span>
+                  <span class="lot-value">
+                    <span class="lot-min">Værdi min.</span> {formatKr(lot.valueKr)}
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="txt-s">Flere lots kommer til.</p>
+        </div>
+        <div class="auction-card t-skov">
+          <Image src={auktionIcon} alt="" width={120} class="icon" />
+          <h3 class="icard-title">Donér til auktionen</h3>
+          <p class="txt-s">
+            Vil jeres virksomhed donere en oplevelse eller en ting til auktionen? Ring til en af os.
+          </p>
+          <hr class="rule" />
+          <p class="txt-s">
+            Som {packages.charity.name} for {formatKr(packages.charity.price)} kommer jeres logo i auktionskataloget, og I
+            får reklame på hjemmesiden.
+          </p>
+        </div>
+        <p class="foot"><span>{footer}</span><span class="pg"></span></p>
+      </section>
+
+      <!-- 8. Overview -->
+      <section class="slide t-creme pad">
+        <h2 class="title">{Count} sponsorpakker, vælg jeres niveau</h2>
+        <div class="ov-cards">
+          {
+            topPackages.map((p) => (
+              <div class:list={['ov-card', { featured: p.featured }]}>
+                <span class:list={['bdg', { 'bdg-gold': p.featured }]}>{badges[p.id]}</span>
+                <h3 class="ov-name">{p.name}</h3>
+                <p class="ov-price">{formatKr(p.price)}</p>
+                <ul class="ck ck-s">
+                  {p.points.map((pt) => (
+                    <li>{pt}</li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+        <div class="ov-bars">
+          {
+            barPackages.map((p) => (
+              <div class="ov-bar" style={`background: var(--${p.panel});`}>
+                <span class="bdg bdg-gold">{badges[p.id]}</span>
+                <span class="bar-name">{p.name}</span>
+                <span class="bar-text">{p.overview}</span>
+                <span class="bar-price">{formatKr(p.price)}</span>
+              </div>
+            ))
+          }
+        </div>
+        <p class="txt-s ov-note">
+          Alle pakker undtagen {packages.charity.name} inkluderer gallamiddag for fire. {event.vatNote}
+        </p>
+        <p class="foot"><span>{footer}</span><span class="pg"></span></p>
+      </section>
+
+      <!-- 9-14. One slide per package -->
+      {
+        allPackages.map((p, i) => (
+          <section class="slide split detail">
+            <div class="side t-skov detail-side" style={`background: var(--${p.panel});`}>
+              <p class="eb">
+                Sponsorpakke {i + 1} af {allPackages.length}
+              </p>
+              <h2 class="detail-name">{p.name}</h2>
+              <p class="detail-price">{formatKr(p.price)}</p>
+              <hr class="rule" />
+              <p class="txt detail-tag">{p.tagline}</p>
+            </div>
+            <div class="main t-creme">
+              <h2 class="title title-s">Det får I</h2>
+              <ul class="ck">
+                {p.details.map((d) => (
+                  <li>{d}</li>
+                ))}
+              </ul>
+              {p.id === 'hole' && <Image src={holeFlag} alt="" width={420} class="flag" />}
+              <p class="foot">
+                <span>{footer}</span>
+                <span class="pg" />
+              </p>
+            </div>
+          </section>
+        ))
+      }
+
+      <!-- 15. Det gode formål -->
+      <section class="slide t-gold pad purpose">
+        <div>
+          <p class="eb">Det gode formål</p>
+          <h2 class="title">Hvert slag, hver kuvert og hvert bud gør en forskel</h2>
+          <p class="txt">
+            Overskuddet fra turneringen, gallamiddagen og auktionen {beneficiaryText}. Som sponsor er jeres virksomhed
+            med til at gøre det muligt.
+          </p>
+          <p class="purpose-stat">
+            <span class="purpose-num">{formatKr(totals.donatedKr)}</span>
+            <span class="txt-s">doneret til velgørenhed siden 2024. Udsolgt i 2024, 2025 og 2026.</span>
+          </p>
+          <p class="tag">Golf · Galla · Auktion</p>
+        </div>
+        <Image src={donation} alt="" width={600} class="purpose-photo" />
+        <p class="foot"><span>{footer}</span><span class="pg"></span></p>
+      </section>
+
+      <!-- 16. Kontakt -->
+      <section class="slide t-creme pad contact">
+        <div>
+          <p class="eb">Bliv sponsor</p>
+          <h2 class="title">Book jeres plads i dag</h2>
+          <ul class="contacts">
+            {
+              contacts.map((c) => (
+                <li>
+                  <strong>{c.name}</strong> · {c.phone}
+                </li>
+              ))
+            }
+          </ul>
+          <p class="txt-s">Tilmeldingsfrist: {event.deadlineLabel}. Først til mølle.</p>
+          <p class="txt-s">Læs mere og book på crkcharity.golf</p>
+        </div>
+        <div class="contact-card">
+          <Image src={logo} alt={event.club} width={600} class="contact-logo" />
+          <p class="tag tag-s">Golf · Galla · Auktion</p>
+        </div>
+        <p class="foot"><span>{footer}</span><span class="pg"></span></p>
+      </section>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  @page {
+    size: 960px 540px;
+    margin: 0;
+  }
+
+  html,
+  body {
+    margin: 0;
+    background: #6b7570;
+  }
+
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  @media print {
+    html,
+    body {
+      background: none;
+    }
+  }
+</style>
+
+<style>
+  .deck {
+    counter-reset: slide;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 24px 0;
+  }
+
+  .slide {
+    counter-increment: slide;
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    width: 960px;
+    height: 540px;
+    flex: none;
+    font-family: var(--font-sans);
+    color: var(--ink-body);
+  }
+
+  @media print {
+    .deck {
+      display: block;
+      padding: 0;
+    }
+
+    .slide {
+      break-after: page;
+    }
+  }
+
+  .pad {
+    padding: 56px 64px 0;
+  }
+
+  /* Type */
+  .eb {
+    margin: 0 0 12px;
+    font: 600 10px/1.4 var(--font-sans);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .title {
+    margin: 0;
+    font: 500 34px/1.15 var(--font-display);
+    font-variant-numeric: oldstyle-nums;
+    color: var(--ink);
+  }
+
+  .title-s {
+    font-size: 28px;
+  }
+
+  .tag {
+    margin: 0;
+    font: italic 400 24px/1.2 var(--font-display);
+    color: var(--accent);
+  }
+
+  .txt {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ink-body);
+  }
+
+  .txt-s {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+
+  .ck {
+    list-style: none;
+    margin: 22px 0 0;
+    padding: 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ink-body);
+  }
+
+  .ck li {
+    position: relative;
+    margin: 0 0 9px;
+    padding-left: 22px;
+  }
+
+  .ck li::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 3px;
+    width: 4px;
+    height: 9px;
+    border: solid var(--icon);
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+
+  .ck.star li::before {
+    content: '☆';
+    top: 0;
+    left: 0;
+    width: auto;
+    height: auto;
+    border: 0;
+    transform: none;
+    color: var(--gold);
+    font-size: 12px;
+  }
+
+  .ck-s {
+    margin-top: 12px;
+    font-size: 10.5px;
+  }
+
+  .ck-s li {
+    margin-bottom: 6px;
+    padding-left: 18px;
+  }
+
+  .pill {
+    display: inline-block;
+    align-self: flex-start;
+    margin: 12px 0 0;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--sand);
+    color: var(--ink);
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .pill-gold {
+    border-radius: var(--radius-pill);
+    background: var(--gold);
+    color: var(--forest-950);
+    font-weight: 600;
+  }
+
+  .rule {
+    width: 56px;
+    height: 2px;
+    margin: 16px 0;
+    border: 0;
+    background: var(--gold-rule);
+  }
+
+  .foot {
+    position: absolute;
+    left: 64px;
+    right: 64px;
+    bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    font-size: 8.5px;
+    color: var(--ink-muted);
+  }
+
+  .pg::after {
+    content: counter(slide);
+  }
+
+  .icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+  }
+
+  /* 1. Cover */
+  .cover-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 50%;
+  }
+
+  .cover-shade {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 55% at 92% 92%, rgba(245, 240, 228, 0.95) 0%, rgba(245, 240, 228, 0.55) 45%, transparent 75%),
+      linear-gradient(90deg, rgba(14, 42, 32, 0.92) 0%, rgba(14, 42, 32, 0.7) 38%, rgba(14, 42, 32, 0.1) 68%, transparent 100%);
+  }
+
+  .cover-copy {
+    position: absolute;
+    left: 64px;
+    top: 84px;
+  }
+
+  .cover-title {
+    margin: 0;
+    font: 500 66px/1.05 var(--font-display);
+    font-variant-numeric: oldstyle-nums;
+    color: var(--cream);
+  }
+
+  .cover .tag {
+    margin-top: 6px;
+    color: var(--gold);
+  }
+
+  .cover-facts {
+    margin: 22px 0 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--cream);
+  }
+
+  .cover-badge {
+    position: absolute;
+    right: 56px;
+    bottom: 48px;
+    text-align: right;
+  }
+
+  .cover-badge .eb {
+    color: var(--forest-950);
+  }
+
+  .cover-logo {
+    width: 250px;
+    height: auto;
+  }
+
+  /* 2. Intro */
+  .intro-txt {
+    max-width: 640px;
+    margin-top: 18px;
+  }
+
+  .intro-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 36px;
+  }
+
+  .icard {
+    padding: 22px 22px 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--paper);
+  }
+
+  .icard-title {
+    margin: 14px 0 8px;
+    font: 500 24px/1.2 var(--font-display);
+    color: var(--ink);
+  }
+
+  .intro-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+  }
+
+  .intro-stats p {
+    margin: 0;
+  }
+
+  .stat-num {
+    display: block;
+    font: 500 30px/1.1 var(--font-display);
+    font-variant-numeric: oldstyle-nums;
+    color: var(--gold-deep);
+  }
+
+  /* 3. Program */
+  .tracks {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    margin-top: 28px;
+  }
+
+  .track {
+    padding-top: 14px;
+    border-top: 2px solid var(--gold-rule);
+  }
+
+  .track-title {
+    margin: 0;
+    font: 500 22px/1.15 var(--font-display);
+    font-variant-numeric: oldstyle-nums;
+    color: var(--cream);
+  }
+
+  .track-place {
+    margin: 2px 0 0;
+    font-size: 10px;
+    color: var(--mist-muted);
+  }
+
+  .track-items {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+  }
+
+  .track-items li {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 8px;
+    align-items: baseline;
+    padding: 4px 0;
+    border-top: 1px solid var(--line-forest);
+  }
+
+  .track-time {
+    font: 500 16px/1.2 var(--font-display);
+    font-variant-numeric: oldstyle-nums;
+    color: var(--gold-light);
+  }
+
+  .track-what {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--cream);
+  }
+
+  .track-note {
+    display: block;
+    font-size: 9.5px;
+    line-height: 1.35;
+    color: var(--mist);
+  }
+
+  /* Split slides */
+  .split {
+    display: flex;
+  }
+
+  .side {
+    position: relative;
+    flex: 0 0 300px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .side-photo {
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+  }
+
+  .side-body {
+    padding: 30px 40px;
+  }
+
+  .price-xl {
+    margin: 0;
+    font: 500 56px/1 var(--font-display);
+    font-variant-numeric: oldstyle-nums;
+    color: var(--cream);
+  }
+
+  .side-body .txt {
+    margin-top: 10px;
+    color: var(--mist);
+  }
+
+  .side-meta {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--gold-rule);
+    color: var(--mist);
+  }
+
+  .main {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 56px 40px;
+  }
+
+  .main .foot {
+    left: 56px;
+    right: 56px;
+  }
+
+  .main .title {
+    max-width: 460px;
+  }
+
+  /* 6. Galla */
+  .gala {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 40px;
+    align-items: center;
+    padding-top: 40px;
+    padding-bottom: 56px;
+  }
+
+  .gala .title {
+    color: var(--cream);
+  }
+
+  .gala .ck li {
+    color: var(--cream);
+  }
+
+  .gala-gallery {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .g-main {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+  }
+
+  .g-small {
+    width: 100%;
+    height: 100px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+  }
+
+  .g-logo {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    padding: 10px;
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+  }
+
+  .g-logo img {
+    width: 160px;
+    height: auto;
+  }
+
+  .gala .foot {
+    color: var(--mist-muted);
+  }
+
+  /* 7. Auktion */
+  .auction {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 48px;
+    align-items: center;
+    padding-bottom: 56px;
+  }
+
+  .auction .txt {
+    margin-top: 14px;
+    max-width: 440px;
+  }
+
+  .lots {
+    list-style: none;
+    margin: 20px 0 10px;
+    padding: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .lots li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .lot-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .lot-detail {
+    display: block;
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .lot-value {
+    font: 500 20px/1 var(--font-display);
+    font-variant-numeric: oldstyle-nums;
+    color: var(--gold-deep);
+    white-space: nowrap;
+  }
+
+  .lot-min {
+    font: 400 10px var(--font-sans);
+    color: var(--ink-muted);
+  }
+
+  .auction-card {
+    padding: 26px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+  }
+
+  .auction-card .icard-title {
+    color: var(--cream);
+  }
+
+  .auction-card .txt-s {
+    color: var(--mist);
+  }
+
+  .auction-card .rule {
+    margin: 14px 0;
+  }
+
+  /* 8. Overview */
+  .ov-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  .ov-card {
+    padding: 16px 16px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--paper);
+  }
+
+  .ov-card.featured {
+    --ink: var(--cream);
+    --ink-body: var(--mist);
+    --icon: var(--gold);
+    border-color: var(--forest-950);
+    background: var(--forest-950);
+    box-shadow: var(--shadow-card);
+  }
+
+  .bdg {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--sand);
+    color: var(--forest-950);
+    font: 600 8.5px/1 var(--font-sans);
+  }
+
+  .bdg-gold {
+    background: var(--gold);
+  }
+
+  .ov-name {
+    margin: 10px 0 2px;
+    font: 500 19px/1.2 var(--font-display);
+    color: var(--ink);
+  }
+
+  .ov-price {
+    margin: 0;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    font: 500 26px/1.1 var(--font-display);
+    font-variant-numeric: oldstyle-nums;
+    color: var(--gold-deep);
+  }
+
+  .featured .ov-price {
+    color: var(--gold-light);
+    border-color: var(--line-forest);
+  }
+
+  .ov-bars {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .ov-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    color: var(--mist);
+  }
+
+  .bar-name {
+    font: 500 18px/1.1 var(--font-display);
+    color: var(--cream);
+    white-space: nowrap;
+  }
+
+  .bar-text {
+    flex: 1;
+    font-size: 9.5px;
+    line-height: 1.35;
+  }
+
+  .bar-price {
+    font: 500 22px/1 var(--font-display);
+    font-variant-numeric: oldstyle-nums;
+    color: var(--gold-light);
+    white-space: nowrap;
+  }
+
+  .ov-note {
+    margin-top: 12px;
+  }
+
+  /* 9-14. Package details */
+  .detail-side {
+    flex-basis: 380px;
+    justify-content: center;
+    padding: 0 48px;
+  }
+
+  .detail-side .eb {
+    color: var(--gold);
+  }
+
+  .detail-name {
+    margin: 0;
+    font: 500 40px/1.1 var(--font-display);
+    color: var(--cream);
+  }
+
+  .detail-price {
+    margin: 8px 0 0;
+    font: 500 52px/1 var(--font-display);
+    font-variant-numeric: oldstyle-nums;
+    color: var(--gold-light);
+  }
+
+  .detail-tag {
+    color: var(--mist);
+  }
+
+  .detail .main {
+    justify-content: center;
+  }
+
+  .flag {
+    width: 160px;
+    height: auto;
+    margin-top: 16px;
+  }
+
+  /* 15. Purpose */
+  .purpose {
+    display: grid;
+    grid-template-columns: 1fr 230px;
+    gap: 56px;
+    align-items: center;
+    padding-bottom: 56px;
+  }
+
+  .purpose .eb {
+    color: var(--forest-950);
+  }
+
+  .purpose .txt {
+    margin-top: 14px;
+    max-width: 440px;
+    color: var(--forest-950);
+  }
+
+  .purpose-stat {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin: 18px 0 14px;
+  }
+
+  .purpose-num {
+    font: 500 34px/1 var(--font-display);
+    font-variant-numeric: oldstyle-nums;
+    color: var(--forest-950);
+    white-space: nowrap;
+  }
+
+  .purpose .txt-s {
+    color: var(--forest-950);
+  }
+
+  .purpose-photo {
+    width: 230px;
+    height: 264px;
+    object-fit: cover;
+    border: 4px solid var(--paper);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-photo);
+  }
+
+  .purpose .foot {
+    color: var(--forest-950);
+  }
+
+  /* 16. Contact */
+  .contact {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 48px;
+    align-items: center;
+    padding-bottom: 56px;
+  }
+
+  .contacts {
+    list-style: none;
+    margin: 18px 0 14px;
+    padding: 0;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .contacts li {
+    margin-bottom: 6px;
+  }
+
+  .contacts strong {
+    color: var(--ink);
+  }
+
+  .contact .txt-s + .txt-s {
+    margin-top: 4px;
+  }
+
+  .contact-card {
+    padding: 28px 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--paper);
+    text-align: center;
+  }
+
+  .contact-logo {
+    width: 240px;
+    height: auto;
+  }
+
+  .tag-s {
+    margin-top: 12px;
+    font-size: 18px;
+    color: var(--ink);
+  }
+</style>
